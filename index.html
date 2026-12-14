@@ -92,21 +92,27 @@
             <p><strong>Full title:</strong> Development of an Augmented Reality Kinematic Analyzer: Integrating Real-Time Object Tracking and IoT Wind Telemetry for Physics Education</p>
 
             <h4>Overview</h4>
-            <p>A mobile physics learning tool for high school STEM students and physics teachers. Students throw real balls, and the app tracks them through the phone camera, shows their path in augmented reality, and explains the motion using real physics formulas, while also factoring in live wind speed.</p>
+            <p>A mobile app that helps high school students learn physics using real throws. Students throw a ball, the phone camera follows it, and the app shows its motion on screen in augmented reality, along with the physics behind it, including the effect of wind measured by a small sensor.</p>
 
             <h4>Key Features</h4>
             <ul>
-              <li>Detects and tracks up to two balls thrown at the same time using HSV color and size</li>
-              <li>Auto-identifies each ball (tennis ball, rubber bouncy ball, or kick ball) and uses its real weight</li>
-              <li>Predicts the flight path with a 4th-order Runge-Kutta (RK4) physics engine</li>
-              <li>Reads live wind speed from an ESP32 + anemometer over Bluetooth Low Energy (BLE)</li>
-              <li>Shows the trajectory as an AR overlay on the camera view</li>
-              <li>Playback view to replay recorded throws</li>
-              <li>Comparative Kinematic Dashboard to compare both balls' formulas side by side</li>
+              <li>Tracks up to two thrown balls at the same time through the phone camera</li>
+              <li>Recognizes each ball by its color and size</li>
+              <li>Calculates the ball's motion with a physics engine (Runge-Kutta 4th order), including air resistance and wind</li>
+              <li>Reads live wind speed from a wind sensor (ESP32 + anemometer) over Bluetooth</li>
+              <li>Shows the ball's path and direction on the live camera view</li>
+              <li>Playback to replay each throw step by step with the formulas</li>
+              <li>Dashboard to compare the two balls' results side by side</li>
+              <li>History to view past throws, even after closing the app</li>
             </ul>
 
             <h4>My Role</h4>
-            <p>YOUR ROLE (e.g. what parts of the app or hardware you built).</p>
+            <ul>
+              <li>Team Leader: led a team of 5, keeping the project aligned with the study's objectives</li>
+              <li>Developer: built the Android app in Unity and wrote its C# scripts, implementing color-based ball tracking and an RK4 physics model</li>
+              <li>UI Designer: designed the app's user interface</li>
+              <li>Research Writer: co-wrote the thesis and reviewed the full paper as team leader</li>
+            </ul>
 
             <h4>Result</h4>
             <p>Tested for accuracy using Mean Absolute Error (MAE) and evaluated by students and physics teachers based on ISO/IEC 25010. Successfully defended in December 2026 as a team of 5 at San Beda University.</p>
@@ -191,8 +197,10 @@
 
   <!-- CERTIFICATE POPUP (image only) -->
   <div class="lightbox" id="lightbox">
-    <button class="lightbox-close" aria-label="Close">✕</button>
-    <img src="" alt="Enlarged certificate" id="lightbox-img">
+    <div class="lightbox-panel">
+      <button class="modal-close" id="lightbox-close" aria-label="Close">✕</button>
+      <img src="" alt="Enlarged certificate" id="lightbox-img">
+    </div>
   </div>
 
   <script src="script.js"></script>
