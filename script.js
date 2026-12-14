@@ -71,7 +71,11 @@ document.querySelectorAll(".view-cert").forEach((btn) => {
   btn.addEventListener("click", () => openLightbox(btn.dataset.img));
 });
 
-lightbox.addEventListener("click", closeLightbox);
+// close by clicking the dark background or the X
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
 
 // ===== Esc key closes any popup =====
 document.addEventListener("keydown", (e) => {
