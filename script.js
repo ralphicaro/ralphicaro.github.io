@@ -13,6 +13,77 @@ const observer = new IntersectionObserver((entries) => {
 
 items.forEach((item) => observer.observe(item));
 
+// ===== LOGO: click to go back to the very top =====
+document.querySelector(".logo").addEventListener("click", (e) => {
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  history.replaceState(null, "", location.pathname); // removes #top from the link
+});
+
+// ===== MOUSE EFFECTS (only on computers with a mouse) =====
+const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (hasMouse && !reduceMotion) {
+
+  // --- Cards tilt in 3D + light follows the cursor ---
+  function addTilt(el, maxTilt, lift) {
+    el.addEventListener("mousemove", (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;   // 0 (left) to 1 (right)
+      const y = (e.clientY - r.top) / r.height;   // 0 (top) to 1 (bottom)
+      const rotateX = (0.5 - y) * maxTilt;
+      const rotateY = (x - 0.5) * maxTilt;
+
+      el.style.transition = "transform 0.1s ease-out, box-shadow 0.35s, border-color 0.35s";
+      el.style.transform =
+        `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(${lift}px)`;
+      el.style.setProperty("--mx", `${x * 100}%`);
+      el.style.setProperty("--my", `${y * 100}%`);
+    });
+
+    el.addEventListener("mouseleave", () => {
+      el.style.transition = "transform 0.5s ease, box-shadow 0.35s, border-color 0.35s";
+      el.style.transform = ""; // smoothly goes back to normal
+    });
+  }
+
+  document.querySelectorAll(".project").forEach((card) => addTilt(card, 8, -8));
+  document.querySelectorAll(".skill").forEach((card) => addTilt(card, 14, -5));
+
+  // --- About & Contact boxes: light only, no tilt ---
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
+
+  // --- Profile picture follows the mouse anywhere in the top section ---
+  const hero = document.querySelector(".hero");
+  const heroImg = document.querySelector(".hero-img");
+
+  hero.addEventListener("mousemove", (e) => {
+    const r = heroImg.getBoundingClientRect();
+    const centerX = r.left + r.width / 2;
+    const centerY = r.top + r.height / 2;
+
+    // how far the mouse is from the picture (-1 to 1)
+    const dx = Math.max(-1, Math.min(1, (e.clientX - centerX) / (window.innerWidth / 2)));
+    const dy = Math.max(-1, Math.min(1, (e.clientY - centerY) / (window.innerHeight / 2)));
+
+    heroImg.style.transition = "transform 0.15s ease-out";
+    heroImg.style.transform =
+      `perspective(900px) rotateY(${dx * 15}deg) rotateX(${-dy * 15}deg) translate(${dx * 12}px, ${dy * 12}px)`;
+  });
+
+  hero.addEventListener("mouseleave", () => {
+    heroImg.style.transition = "transform 0.6s ease";
+    heroImg.style.transform = "";
+  });
+}
+
 // ===== PROJECTS: click card to expand =====
 const modal = document.getElementById("project-modal");
 const modalImg = document.getElementById("modal-img");
