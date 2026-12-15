@@ -20,69 +20,65 @@ document.querySelector(".logo").addEventListener("click", (e) => {
   history.replaceState(null, "", location.pathname); // removes #top from the link
 });
 
-// ===== MOUSE EFFECTS (only on computers with a mouse) =====
-const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ===== MOUSE EFFECTS =====
 
-if (hasMouse && !reduceMotion) {
+// --- Cards tilt in 3D + light follows the cursor ---
+// maxTilt = how far it tilts (degrees), lift = how high it rises, zoom = how much it grows
+function addTilt(el, maxTilt, lift, zoom) {
+  el.addEventListener("mousemove", (e) => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;   // 0 (left) to 1 (right)
+    const y = (e.clientY - r.top) / r.height;   // 0 (top) to 1 (bottom)
+    const rotateX = (0.5 - y) * maxTilt * 2;
+    const rotateY = (x - 0.5) * maxTilt * 2;
 
-  // --- Cards tilt in 3D + light follows the cursor ---
-  function addTilt(el, maxTilt, lift) {
-    el.addEventListener("mousemove", (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;   // 0 (left) to 1 (right)
-      const y = (e.clientY - r.top) / r.height;   // 0 (top) to 1 (bottom)
-      const rotateX = (0.5 - y) * maxTilt;
-      const rotateY = (x - 0.5) * maxTilt;
-
-      el.style.transition = "transform 0.1s ease-out, box-shadow 0.35s, border-color 0.35s";
-      el.style.transform =
-        `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(${lift}px)`;
-      el.style.setProperty("--mx", `${x * 100}%`);
-      el.style.setProperty("--my", `${y * 100}%`);
-    });
-
-    el.addEventListener("mouseleave", () => {
-      el.style.transition = "transform 0.5s ease, box-shadow 0.35s, border-color 0.35s";
-      el.style.transform = ""; // smoothly goes back to normal
-    });
-  }
-
-  document.querySelectorAll(".project").forEach((card) => addTilt(card, 8, -8));
-  document.querySelectorAll(".skill").forEach((card) => addTilt(card, 14, -5));
-
-  // --- About & Contact boxes: light only, no tilt ---
-  document.querySelectorAll(".card").forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
+    el.style.transition = "transform 0.08s linear, box-shadow 0.35s, border-color 0.35s";
+    el.style.transform =
+      `perspective(600px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(${lift}px) scale(${zoom})`;
+    el.style.setProperty("--mx", `${x * 100}%`);
+    el.style.setProperty("--my", `${y * 100}%`);
   });
 
-  // --- Profile picture follows the mouse anywhere in the top section ---
-  const hero = document.querySelector(".hero");
-  const heroImg = document.querySelector(".hero-img");
-
-  hero.addEventListener("mousemove", (e) => {
-    const r = heroImg.getBoundingClientRect();
-    const centerX = r.left + r.width / 2;
-    const centerY = r.top + r.height / 2;
-
-    // how far the mouse is from the picture (-1 to 1)
-    const dx = Math.max(-1, Math.min(1, (e.clientX - centerX) / (window.innerWidth / 2)));
-    const dy = Math.max(-1, Math.min(1, (e.clientY - centerY) / (window.innerHeight / 2)));
-
-    heroImg.style.transition = "transform 0.15s ease-out";
-    heroImg.style.transform =
-      `perspective(900px) rotateY(${dx * 15}deg) rotateX(${-dy * 15}deg) translate(${dx * 12}px, ${dy * 12}px)`;
-  });
-
-  hero.addEventListener("mouseleave", () => {
-    heroImg.style.transition = "transform 0.6s ease";
-    heroImg.style.transform = "";
+  el.addEventListener("mouseleave", () => {
+    el.style.transition = "transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.35s, border-color 0.35s";
+    el.style.transform = ""; // springs back to normal
   });
 }
+
+document.querySelectorAll(".project").forEach((card) => addTilt(card, 10, -8, 1.03));
+document.querySelectorAll(".skill").forEach((card) => addTilt(card, 18, -5, 1.06));
+
+// --- About & Contact boxes: light only, no tilt ---
+document.querySelectorAll(".card").forEach((card) => {
+  card.addEventListener("mousemove", (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    card.style.setProperty("--my", `${e.clientY - r.top}px`);
+  });
+});
+
+// --- Profile picture follows the mouse anywhere in the top section ---
+const hero = document.querySelector(".hero");
+const heroImg = document.querySelector(".hero-img");
+
+hero.addEventListener("mousemove", (e) => {
+  const r = heroImg.getBoundingClientRect();
+  const centerX = r.left + r.width / 2;
+  const centerY = r.top + r.height / 2;
+
+  // how far the mouse is from the picture (-1 to 1)
+  const dx = Math.max(-1, Math.min(1, (e.clientX - centerX) / (window.innerWidth / 2)));
+  const dy = Math.max(-1, Math.min(1, (e.clientY - centerY) / (window.innerHeight / 2)));
+
+  heroImg.style.transition = "transform 0.15s ease-out";
+  heroImg.style.transform =
+    `perspective(700px) rotateY(${dx * 20}deg) rotateX(${-dy * 20}deg) translate(${dx * 14}px, ${dy * 14}px)`;
+});
+
+hero.addEventListener("mouseleave", () => {
+  heroImg.style.transition = "transform 0.6s ease";
+  heroImg.style.transform = "";
+});
 
 // ===== PROJECTS: click card to expand =====
 const modal = document.getElementById("project-modal");
